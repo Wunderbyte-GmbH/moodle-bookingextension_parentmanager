@@ -129,6 +129,8 @@ class select_related_users_of_eventuser implements booking_rule_condition {
     public function save_condition(stdClass &$data): void {
         $jsonobject = isset($data->rulejson) ? json_decode($data->rulejson) : new stdClass();
         $jsonobject->conditionname = $this->conditionname;
+        // The strings of the condition are in this extension, e.g. for the list of the rules.
+        $jsonobject->conditioncomponent = 'bookingextension_parentmanager';
         $jsonobject->conditiondata = (object)[
             'direction' => $data->parentmanagerdirection ?? self::DIRECTION_CHILDREN,
             'userfromeventtype' => $data->condition_select_user_from_event_type ?? '',

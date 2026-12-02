@@ -19,6 +19,7 @@ namespace bookingextension_parentmanager;
 use advanced_testcase;
 use context_user;
 use mod_booking\booking_rules\conditions_info;
+use mod_booking\output\ruleslist;
 use mod_booking\singleton_service;
 
 defined('MOODLE_INTERNAL') || die();
@@ -62,6 +63,36 @@ final class related_users_condition_test extends advanced_testcase {
         $condition = conditions_info::get_condition('select_related_users_of_eventuser');
         $this->assertNotNull($condition);
         $this->assertSame('select_related_users_of_eventuser', $condition->get_name_of_condition(false));
+    }
+
+    /**
+     * A saved rule names the extension as the component of its condition, so the list of the
+     * rules shows the localized name of the condition.
+     *
+     * @return void
+     */
+    public function test_rules_list_shows_the_name_of_the_condition(): void {
+        $condition = conditions_info::get_condition('select_related_users_of_eventuser');
+        $data = (object)[
+            'rulejson' => json_encode(['name' => 'Family note']),
+            'parentmanagerdirection' => 'parents',
+            'condition_select_user_from_event_type' => 'relateduserid',
+        ];
+        $condition->save_condition($data);
+        $this->assertSame('bookingextension_parentmanager', json_decode($data->rulejson)->conditioncomponent);
+
+        $list = new ruleslist([(object)[
+            'id' => 1,
+            'rulename' => 'rule_react_on_event',
+            'rulejson' => $data->rulejson,
+            'contextid' => 1,
+            'isactive' => 1,
+            'useastemplate' => 0,
+        ]], 1);
+        $this->assertSame(
+            get_string('selectrelatedusersofeventuser', 'bookingextension_parentmanager'),
+            $list->rules[0]['localizedconditionname']
+        );
     }
 
     /**
